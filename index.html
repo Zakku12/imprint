@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make a one-ink print from any photograph. Preview and export dots, lines and stipple in your browser.">
+  <meta name="theme-color" content="#f7f5ee">
+  <title>Imprint — The Halftone Press</title>
+  <link rel="icon" href="./assets/mark.png">
+  <link rel="preload" href="./assets/goldstone.jpg" as="image">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/studio.mjs"></script>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top"><img src="./assets/mark.png" alt="" width="30" height="30">Imprint</a>
+      <div class="header-actions">
+        <button type="button" class="text-button" id="help-button">How it works</button>
+        <button type="button" class="button open-button" id="open-image"><span class="icon icon-add" aria-hidden="true"></span>Open image</button>
+        <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,.jpg,.jpeg,.png,.webp,.avif,.gif" hidden>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">The Halftone Press<span>.</span></h1>
+      <p>Turn a photograph into a one-ink print. Choose a screen, set your ink and pull a proof.</p>
+    </section>
+
+    <noscript><p class="notice">Enable JavaScript to process images and export prints.</p></noscript>
+    <p class="notice" id="error" role="alert" hidden></p>
+
+    <section class="studio" aria-label="Print studio" id="studio">
+      <div class="proof">
+        <div class="proof-toolbar">
+          <h2><span class="registration" aria-hidden="true"></span>Proof sheet</h2>
+          <fieldset class="views" aria-label="Proof view">
+            <label><input type="radio" name="view" value="print" checked><span>Print</span></label>
+            <label><input type="radio" name="view" value="compare"><span>Compare</span></label>
+            <label><input type="radio" name="view" value="original"><span>Original</span></label>
+          </fieldset>
+        </div>
+        <div class="stage" id="stage" data-view="print">
+          <span class="corner top-left" aria-hidden="true"></span>
+          <span class="corner top-right" aria-hidden="true"></span>
+          <span class="corner bottom-left" aria-hidden="true"></span>
+          <span class="corner bottom-right" aria-hidden="true"></span>
+          <div class="sheet" id="sheet" hidden>
+            <div class="artwork" id="artwork">
+              <canvas id="print" role="img" aria-label="One-ink print preview"></canvas>
+              <canvas id="original" role="img" aria-label="Original image" aria-hidden="true"></canvas>
+              <div class="compare-ui" id="compare-ui" hidden>
+                <span class="compare-label compare-original" aria-hidden="true">Original</span>
+                <span class="compare-label compare-print" aria-hidden="true">Print</span>
+                <span class="compare-marker" aria-hidden="true"><span></span></span>
+                <input id="split" type="range" min="0" max="100" value="50" aria-label="Original image revealed">
+              </div>
+            </div>
+          </div>
+          <div class="empty-proof" id="empty-proof">Preparing the proof…</div>
+          <div class="drop-overlay" id="drop-overlay" hidden>Drop an image to start a new proof</div>
+        </div>
+        <div class="proof-caption">
+          <div class="source"><span id="source-name">Goldstone after dark</span><span class="source-size" id="source-size"></span></div>
+          <a id="source-credit" href="https://www.jpl.nasa.gov/images/pia10953-70m-antenna-at-goldstone-california/" target="_blank" rel="noopener noreferrer">Courtesy NASA/JPL</a>
+          <button type="button" class="text-button" id="load-example" hidden>Load sample</button>
+        </div>
+      </div>
+
+      <form class="settings" id="settings" aria-labelledby="settings-title">
+        <div class="settings-header">
+          <h2 id="settings-title">Press settings</h2>
+          <button type="reset" class="text-button">Reset</button>
+        </div>
+
+        <fieldset class="setting screen-setting">
+          <legend>Screen</legend>
+          <div class="screens">
+            <label><input type="radio" name="screen" value="dots" checked><span class="screen-choice"><span class="sample sample-dots" aria-hidden="true"></span>Dots</span></label>
+            <label><input type="radio" name="screen" value="lines"><span class="screen-choice"><span class="sample sample-lines" aria-hidden="true"></span>Lines</span></label>
+            <label><input type="radio" name="screen" value="stipple"><span class="screen-choice"><span class="sample sample-stipple" aria-hidden="true"></span>Stipple</span></label>
+          </div>
+        </fieldset>
+
+        <div class="setting slider-settings">
+          <div class="slider">
+            <div class="setting-label"><label for="spacing">Spacing</label><output for="spacing" id="spacing-value" aria-hidden="true">7 px</output></div>
+            <input class="press-range" type="range" min="4" max="22" value="7" id="spacing" name="spacing">
+          </div>
+          <div class="slider">
+            <div class="setting-label"><label for="contrast">Contrast</label><output for="contrast" id="contrast-value" aria-hidden="true">+22</output></div>
+            <input class="press-range" type="range" min="-60" max="60" value="22" id="contrast" name="contrast">
+          </div>
+        </div>
+
+        <fieldset class="setting inks">
+          <legend>Ink</legend>
+          <output id="ink-name" class="ink-name" aria-hidden="true">Vermilion</output>
+          <div class="swatches">
+            <label title="Vermilion"><input type="radio" name="ink" value="#b22d21" data-label="Vermilion" checked><span class="swatch vermilion"><span class="visually-hidden">Vermilion</span></span></label>
+            <label title="Carbon"><input type="radio" name="ink" value="#25241f" data-label="Carbon"><span class="swatch carbon"><span class="visually-hidden">Carbon</span></span></label>
+            <label title="Cobalt"><input type="radio" name="ink" value="#29467b" data-label="Cobalt"><span class="swatch cobalt"><span class="visually-hidden">Cobalt</span></span></label>
+            <label title="Pine"><input type="radio" name="ink" value="#265c4d" data-label="Pine"><span class="swatch pine"><span class="visually-hidden">Pine</span></span></label>
+            <label title="Ochre"><input type="radio" name="ink" value="#a8601a" data-label="Ochre"><span class="swatch ochre"><span class="visually-hidden">Ochre</span></span></label>
+          </div>
+        </fieldset>
+
+        <div class="setting paper-setting">
+          <label for="paper">Paper</label>
+          <select name="paper" id="paper">
+            <option value="#f5ead7">Warm ivory</option>
+            <option value="#f9f8f3">Soft white</option>
+            <option value="#e4d0ad">Kraft</option>
+            <option value="transparent">Transparent</option>
+          </select>
+        </div>
+
+        <div class="export">
+          <button type="submit" class="button export-button" id="export-button" disabled><span class="icon icon-download" aria-hidden="true"></span>Download print</button>
+          <select id="format" name="format" aria-label="Export format">
+            <option value="png">PNG</option>
+            <option value="svg">SVG</option>
+          </select>
+        </div>
+        <p class="export-detail" id="export-detail">PNG · 3000 px long edge</p>
+      </form>
+    </section>
+    <footer class="site-footer">
+      <span>Files stay in this browser.</span>
+    </footer>
+    <p id="status" class="visually-hidden" role="status"></p>
+  </main>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <form method="dialog" class="dialog-header">
+      <h2 id="help-title">From photo to proof</h2>
+      <button class="text-button" value="close">Close</button>
+    </form>
+    <p>Open or drop in a JPEG, PNG, WebP, AVIF or GIF. Animated images are treated as a single still.</p>
+    <p>Dots grow in darker areas, lines get thicker, and stipple places more marks where the image is dark. Increase spacing for a coarser screen, or change contrast to separate light and dark areas.</p>
+    <p>Use Compare and move the divider to inspect the original. Download a 3000-pixel PNG or an editable SVG. Transparent paper exports as ink only.</p>
+  </dialog>
+</body>
+</html>
